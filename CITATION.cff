@@ -3,7 +3,9 @@ message: "If you use ASGuard, please cite it as below."
 title: "ASGuard: an agentic safeguard layer between AI agents and the systems they change"
 type: software
 authors:
-  - alias: maconair0
+  - given-names: Marc
+    family-names: Lawson
+    alias: maconair0
 license: Apache-2.0
 repository-code: "https://github.com/maconair0/asguard"
 version: 0.1.0
