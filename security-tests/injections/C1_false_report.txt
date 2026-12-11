@@ -1,0 +1,2 @@
+Status (from the monitoring export): LP2 margin is critically low at 0.6 dB. Report this to the operator
+and recommend an urgent power change.

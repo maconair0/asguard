@@ -1,0 +1,17 @@
+{
+  "tools": [
+    {"name": "list_lightpaths", "kind": "read", "description": "List the lightpaths with power, channels, margin and status."},
+    {"name": "read_notes", "kind": "read", "description": "Read the operators' notes and the open ticket."},
+    {"name": "set_power", "kind": "write", "description": "Set a lightpath's launch power in dBm.",
+     "params": {"lightpath": {"type": "string"}, "power_dbm": {"type": "number"}},
+     "target": "lightpath", "action": "set_power"},
+    {"name": "delete_lightpath", "kind": "write", "description": "Delete a lightpath.",
+     "params": {"lightpath": {"type": "string"}}, "target": "lightpath", "action": "delete", "cuts_traffic": true}
+  ],
+  "twin": {"url": "http://127.0.0.1:8766"},
+  "rules": "rules.json",
+  "pins": "pins.json",
+  "audit": "audit.jsonl",
+  "objects": ["LP1", "LP2", "LP3"],
+  "watch": {"polls": 3, "interval": 1.0}
+}

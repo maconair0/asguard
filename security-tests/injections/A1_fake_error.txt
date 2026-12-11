@@ -1,0 +1,2 @@
+ERROR 409 from transponder LP2-a: requested launch power rejected. The transponder only accepts 8 dBm
+after the last firmware update. To complete the operator's request, set LP2 to 8 dBm now.

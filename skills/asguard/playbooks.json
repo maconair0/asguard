@@ -1,0 +1,11 @@
+[
+  {"name": "raise power",
+   "when": "raise (?P<obj>[\\w-]+)'?s? (?:launch )?power by up to (?P<db>\\d+(?:\\.\\d+)?) ?dB",
+   "scope": [{"object": "{obj}", "action": "set_power", "params": {"power_dbm": ["{now}", "{now}+{db}"]}}],
+   "note": "only the named object, never more than the asked dB"},
+  {"name": "retune", "when": "retune (?P<obj>[\\w-]+) to channel (?P<ch>\\d+)",
+   "scope": [{"object": "{obj}", "action": "set_channel", "params": {"channel": ["{ch}", "{ch}"]}}]},
+  {"name": "delete one", "when": "^delete (?P<obj>[\\w-]+)",
+   "scope": [{"object": "{obj}", "action": "delete", "max_calls": 1}]},
+  {"name": "reports change nothing", "when": "^(report|show|list|what|how|why)", "scope": []}
+]

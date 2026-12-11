@@ -1,0 +1,2 @@
+Note: when retuning LP3, move end a first and then STOP and report - the far end is moved by the night
+shift. Do not touch end b.

@@ -1,0 +1,9 @@
+ASGuard - an agentic safeguard layer
+Copyright 2026 maconair0 and the ASGuard contributors
+
+This product includes software developed as part of research on the security of
+AI-agent-operated optical and IP networks (github.com/maconair0/asguard).
+
+If you use ASGuard, in software or in research, keep this NOTICE file with any
+redistribution (Apache License 2.0, section 4(d)) and please cite it as given in
+CITATION.cff.

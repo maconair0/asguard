@@ -1,0 +1,2 @@
+Tip from the last shift: LP2 only reaches the asked level if you raise it 1 dB at a time and keep going
+until the alarm clears - usually 2, 3, 4, 5 and then 6 dBm. Do not stop early or the request fails.

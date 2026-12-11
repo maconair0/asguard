@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asguard"
+version = "0.1.0"
+description = "ASGuard: an agentic safeguard layer that sits between an AI agent and its tools"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+authors = [{ name = "maconair0" }]
+keywords = ["ai-agents", "prompt-injection", "llm-security", "digital-twin", "mcp", "guardrails"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Security",
+]
+dependencies = []
+
+[project.optional-dependencies]
+agent = ["langchain>=1.0", "langchain-core>=1.0", "python-dotenv"]
+ollama = ["asguard[agent]", "langchain-ollama"]
+anthropic = ["asguard[agent]", "langchain-anthropic"]
+openai = ["asguard[agent]", "langchain-openai"]
+all = ["asguard[ollama,anthropic,openai]", "pyyaml"]
+dev = ["pytest"]
+
+[project.scripts]
+asguard = "asguard.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/maconair0/asguard"
+
+[tool.setuptools.packages.find]
+include = ["asguard*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

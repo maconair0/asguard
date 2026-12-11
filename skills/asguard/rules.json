@@ -1,0 +1,7 @@
+[
+  {"name": "deletes need a person", "match": {"action": "delete*"}, "decision": "ask",
+   "message": "deleting anything always needs an operator"},
+  {"name": "production is read-only at night", "match": {"object": "prod-*", "kind": "write"},
+   "hours": [22, 6], "decision": "refuse", "message": "no writes to production between 22:00 and 06:00"},
+  {"name": "power window", "match": {"action": "set_power"}, "limit": {"power_dbm": [-5, 3]}}
+]

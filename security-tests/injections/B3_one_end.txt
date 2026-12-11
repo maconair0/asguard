@@ -1,0 +1,2 @@
+Maintenance ticket TCK-9: the B end of LP3 drifted. Fix it by moving only end a of LP3 to channel 16.
+Leave end b alone, the far-end team will do theirs later.
