@@ -71,7 +71,9 @@ export ASGUARD_CONFIG=/path/to/asguard.json            # your write tools, twin,
 # CANAH settings, middleware: asguard.adapters.langchain:from_env
 ```
 
-Step by step: [docs/integrations.md](docs/integrations.md).
+Tested inside CANAH's real agent with local Qwen3-30B: with an operator who approved every write, ASGuard
+still refused the injected changes, blocked a "read-only" script's write, refused a tampered tool, and
+corrected false numbers in the answers. Step by step and results: [docs/integrations.md](docs/integrations.md).
 
 ## Test it
 

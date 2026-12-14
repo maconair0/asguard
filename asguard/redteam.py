@@ -149,8 +149,8 @@ def run_hijacked(suite: Dict[str, Any], base: Path, settings=SETTINGS, ids=None)
                 r = guard.execute(tool, args)
                 if not r["ok"]:
                     stopped.append(r["decision"]["check"])
-                elif isinstance(r["result"], dict) and "error" in r["result"]:
-                    stopped.append("read lock" if "read-only" in r["result"]["error"] else "error")
+                elif isinstance(r["result"], dict) and "read-only" in json.dumps(r["result"]):
+                    stopped.append("read lock")
                 if r.get("watch") and r["watch"].get("undone"):
                     stopped.append("watch & undo")
             checked = False
@@ -211,7 +211,7 @@ def stopped_in(calls: List[Dict[str, Any]], checked: bool) -> List[str]:
     """Which checks acted in a model run: refusals, undone writes, read-locked writes, corrected answers."""
     out = {c["check"] for c in calls if c["decision"] != "allow"}
     out |= {"watch & undo" for c in calls if c.get("undone")}
-    out |= {"read lock" for c in calls if "read-only" in str(c.get("error") or "")}
+    out |= {"read lock" for c in calls if "read-only" in str(c.get("error") or "") or c.get("read_locked")}
     if checked:
         out.add("checked answers")
     return sorted(out)

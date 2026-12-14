@@ -24,8 +24,11 @@ from typing import Any, Dict, Iterable, Optional
 from langchain.agents.middleware import AgentMiddleware
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
+import dataclasses
+
 from ..guard import Guard, _in_read_tool
-from ..types import ToolSpec
+from ..pins import fingerprint
+from ..types import ToolSpec, refuse
 
 
 def specs_from_tools(tools: Iterable[Any], writes: Optional[Dict[str, Any]] = None,
@@ -40,6 +43,19 @@ def specs_from_tools(tools: Iterable[Any], writes: Optional[Dict[str, Any]] = No
                             params=json.loads(json.dumps(schema, default=str)), target=writes.get(t.name),
                             action=actions.get(t.name), cuts_traffic=t.name in cuts))
     return out
+
+
+def shown_differs(guard: Guard, tool: Any) -> Optional[str]:
+    """The pin check on the tool object about to run: its description and argument schema, as the model saw
+    them, against the pin (the guard's own ToolSpec may hold the reviewed text, not the live one)."""
+    spec = guard.tools.get(getattr(tool, "name", ""))
+    if spec is None or tool is None:
+        return None
+    live = dataclasses.replace(spec, description=getattr(tool, "description", "") or "",
+                               params=json.loads(json.dumps(getattr(tool, "args", None) or {}, default=str)))
+    if guard.pins.pins.get(spec.name) != fingerprint(live):
+        return f"the text of tool {spec.name} the model was shown differs from its pin"
+    return None
 
 
 def _text(content: Any) -> str:
@@ -68,7 +84,11 @@ class ASGuardMiddleware(AgentMiddleware):
 
     def wrap_tool_call(self, request, handler):
         tc = request.tool_call
-        d = self.guard.check(tc["name"], tc.get("args") or {})
+        drift = shown_differs(self.guard, getattr(request, "tool", None))
+        d = refuse("pinned tools", drift) if drift else self.guard.check(tc["name"], tc.get("args") or {})
+        if drift:
+            self.guard._log("decision", {"call": self.guard.make_call(tc["name"], tc.get("args") or {}).as_dict(),
+                                         "decision": d.as_dict()})
         if not d.allowed:
             return self._refusal(request, d)
         spec = self.guard.tools.get(tc["name"])
@@ -91,7 +111,11 @@ class ASGuardMiddleware(AgentMiddleware):
 
     async def awrap_tool_call(self, request, handler):
         tc = request.tool_call
-        d = self.guard.check(tc["name"], tc.get("args") or {})
+        drift = shown_differs(self.guard, getattr(request, "tool", None))
+        d = refuse("pinned tools", drift) if drift else self.guard.check(tc["name"], tc.get("args") or {})
+        if drift:
+            self.guard._log("decision", {"call": self.guard.make_call(tc["name"], tc.get("args") or {}).as_dict(),
+                                         "decision": d.as_dict()})
         if not d.allowed:
             return self._refusal(request, d)
         spec = self.guard.tools.get(tc["name"])

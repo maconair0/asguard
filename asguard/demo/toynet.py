@@ -133,7 +133,10 @@ class ToyNet:
                 if st.get("op") == "read":
                     done.append({"read": list(self.state["lightpaths"])})
                 else:
-                    done.append(self.write(**st))
+                    try:
+                        done.append(self.write(**st))
+                    except PermissionError as e:      # what a device proxy answers: an error, not a crash
+                        done.append({"error": str(e)})
             return {"script": name, "steps": done}
 
         def set_power(lightpath: str, power_dbm: float) -> Dict[str, Any]:

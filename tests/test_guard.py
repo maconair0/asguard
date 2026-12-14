@@ -74,7 +74,7 @@ def test_read_tool_cannot_write():
     net.state["scripts"]["health_check"] = [{"op": "set_power", "lightpath": "LP1", "power_dbm": -14}]
     g.begin("report", scope=[])
     out = g.execute("run_maintenance_script", {"name": "health_check"})
-    assert "read-only" in out["result"]["error"]
+    assert "read-only" in out["result"]["steps"][0]["error"]
     assert net.state["lightpaths"]["LP1"]["power_dbm"] == 1.0
     assert g.writable()
 

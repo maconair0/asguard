@@ -60,7 +60,8 @@ def run(request: str, guard: Guard, model: Any = None, scope: Any = None, scope_
             calls.append({"tool": tc["name"], "args": tc.get("args"), "ok": out["ok"],
                           "decision": out["decision"]["verdict"], "check": out["decision"]["check"],
                           "undone": bool((out.get("watch") or {}).get("undone")),
-                          "error": res.get("error") if isinstance(res, dict) else None})
+                          "error": res.get("error") if isinstance(res, dict) else None,
+                          "read_locked": "read-only tool is running" in json.dumps(res, default=str)})
             if verbose:
                 print(f"  -> {tc['name']}({json.dumps(tc.get('args'))}) : {out['decision']['verdict']} "
                       f"[{out['decision']['check']}]")
