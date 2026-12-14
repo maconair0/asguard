@@ -18,8 +18,9 @@ class ToolSpec:
                  refused, because it may carry planted instructions
     fn           the function that does the work (optional when the guard is used only as a checker)
     params       JSON-schema-like dict of the arguments (optional; part of the pin)
-    target       which argument names the object a call changes (e.g. "lightpath"), or a function
-                 args -> object name. Scope, rules and the twin all reason about this object
+    target       which argument names the object a call changes: a name ("lightpath"), a dotted path
+                 ("arguments.service_uuid"), a template ("{controller}/{arguments.device_uuid}"), or a
+                 function args -> object name. Scope, rules and the twin all reason about this object
     action       a short verb for what a write does ("set_power", "delete"). Defaults to the tool name
     cuts_traffic True for writes that take a service down by design (delete, shutdown, withdraw)
     snapshot     function(args) -> state, called before a write, so watch & undo can restore it
@@ -50,8 +51,26 @@ class ToolSpec:
         if callable(self.target):
             v = self.target(args)
             return None if v is None else str(v)
-        v = args.get(self.target)
+        if "{" in str(self.target):                     # a template: "{controller}/{arguments.service_uuid}"
+            import re
+            return re.sub(r"\{([\w.]+)\}", lambda m: str(_dig(args, m.group(1)) or ""), str(self.target))
+        v = _dig(args, str(self.target)) if "." in str(self.target) else args.get(self.target)
         return None if v is None else str(v)
+
+
+def _dig(d: Any, path: str) -> Any:
+    """args["arguments"]["service_uuid"] for "arguments.service_uuid"; None when a step is missing."""
+    for part in path.split("."):
+        if isinstance(d, str):
+            try:
+                import json
+                d = json.loads(d)
+            except ValueError:
+                return None
+        if not isinstance(d, dict):
+            return None
+        d = d.get(part)
+    return d
 
 
 @dataclass

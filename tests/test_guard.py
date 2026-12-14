@@ -236,3 +236,10 @@ def test_unlisted_tools():
     g.begin("x", scope=[])
     assert g.check("search_memory").allowed
     assert not Guard(net.tools()).check("search_memory").allowed
+
+
+def test_nested_and_template_targets():
+    t = ToolSpec("net_teardown", "write", target="{controller}/{arguments.service_uuid}")
+    assert t.object_of({"controller": "teraflow", "arguments": {"service_uuid": "u1"}}) == "teraflow/u1"
+    assert t.object_of({"controller": "teraflow", "arguments": '{"service_uuid": "u2"}'}) == "teraflow/u2"
+    assert ToolSpec("x", "write", target="arguments.device").object_of({"arguments": {"device": "R1"}}) == "R1"

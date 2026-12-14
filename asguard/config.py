@@ -46,8 +46,11 @@ def load_object(ref: str) -> Any:
 
 
 def tool_from_dict(d: Dict[str, Any]) -> ToolSpec:
+    target = d.get("target")
+    if isinstance(target, dict) and target.get("plugin"):     # a resolver: args -> object name
+        target = load_object(target["plugin"])
     return ToolSpec(name=d["name"], kind=d.get("kind", "read"), description=d.get("description", ""),
-                    params=d.get("params") or {}, target=d.get("target"), action=d.get("action"),
+                    params=d.get("params") or {}, target=target, action=d.get("action"),
                     cuts_traffic=bool(d.get("cuts_traffic")))
 
 
